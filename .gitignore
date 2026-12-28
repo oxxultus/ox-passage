@@ -1,0 +1,16 @@
+# macOS and local builds
+.DS_Store
+/target/
+node_modules/
+dist/
+
+# Local credentials and VPN profiles
+.env
+.env.*
+!.env.example
+*.conf
+*.ovpn
+*.key
+*.p12
+*.pfx
+*.pem
