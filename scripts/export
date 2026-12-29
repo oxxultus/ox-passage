@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Sign inside-out using existing, local Developer ID profiles. Never uploads the product."""
+import datetime as dt
+import hashlib
+import os
+import plistlib
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+os.chdir(ROOT)
+TEAM = 'R5HYV86AV6'
+APP = 'com.oxxultus.passage'
+TUNNEL = APP + '.tunnel'
+NETWORK = 'com.apple.developer.networking.networkextension'
+INSTALL = 'com.apple.developer.system-extension.install'
+profile_dir = ROOT / '.work/signing'
+source = ROOT / '.work/Passage.xcarchive/Products/Applications/Passage.app'
+destination = ROOT / 'dist/DeveloperID/Passage.app'
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def output(*args):
+    return subprocess.check_output(args)
+
+
+def sign(app, is_host, identity, scratch):
+    target = 'App' if is_host else 'Tunnel'
+    bundle = APP if is_host else TUNNEL
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    require(info['CFBundleIdentifier'] == bundle, 'Unexpected bundle identifier')
+    filename = 'Passage_Developer_ID' if is_host else 'Passage_Tunnel_Developer_ID'
+    original = profile_dir / (filename + '.provisionprofile')
+    require(original.is_file(), f'Missing {original}')
+    embedded = app / 'Contents/embedded.provisionprofile'
+    shutil.copyfile(original, embedded)
+    profile = plistlib.loads(output('/usr/bin/security','cms','-D','-i',embedded))
+    allowed = profile['Entitlements']
+    require(profile['ExpirationDate'] > dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+            and profile.get('ProvisionsAllDevices') and 'OSX' in profile['Platform']
+            and profile['TeamIdentifier'] == [TEAM], 'Expected an active macOS Developer ID profile')
+    require(identity in {hashlib.sha1(cert).hexdigest().upper() for cert in profile['DeveloperCertificates']},
+            f'{target} signing identity does not match the profile')
+    entitlements = plistlib.loads(Path(f'mac/{target}.entitlements').read_bytes())
+    entitlements['com.apple.application-identifier'] = TEAM + '.' + bundle
+    entitlements['com.apple.developer.team-identifier'] = TEAM
+    for key, value in entitlements.items():
+        if key == NETWORK:
+            require(value == ['packet-tunnel-provider-systemextension'] and set(value) <= set(allowed.get(key,[])),
+                    f'{target} lacks the packet tunnel entitlement')
+        elif not key.startswith('com.apple.security.'):
+            require(allowed.get(key) == value, f'Profile does not authorize {key} on {target}')
+    require(not is_host or entitlements.get(INSTALL), 'Missing system extension installation entitlement')
+    path = scratch / (target + '.plist')
+    path.write_bytes(plistlib.dumps(entitlements))
+    subprocess.run(['/usr/bin/codesign','--force','--sign',identity,'--options','runtime',
+                    '--timestamp','--entitlements',path,app],check=True)
+    signed = plistlib.loads(output('/usr/bin/codesign','--display','--entitlements','-','--xml',app))
+    require(signed == entitlements, 'Signed entitlements differ from request')
+    print(f'{target} · signed and checked')
+
+
+identities = output('/usr/bin/security','find-identity','-v','-p','codesigning').decode()
+matches = re.findall(r'([A-F0-9]{40}) "Developer ID Application: [^"]+ \(' + TEAM + r'\)"',identities)
+require(len(matches) == 1,'Expected one local Developer ID Application identity for the Passage team')
+destination.parent.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(dir=ROOT / '.work') as stage:
+    scratch = Path(stage)
+    app = scratch / 'Passage.app'
+    subprocess.run(['/usr/bin/ditto',source,app],check=True)
+    ext = app / f'Contents/Library/SystemExtensions/{TUNNEL}.systemextension'
+    agent = app / 'Contents/XPCServices/PassageProfiles.xpc'
+    info = plistlib.loads((agent / 'Contents/Info.plist').read_bytes())
+    require(info['CFBundleIdentifier'] == APP + '.profiles' and info['CFBundlePackageType'] == 'XPC!',
+            'Unexpected Passage profile service')
+    subprocess.run(['/usr/bin/codesign','--force','--sign',matches[0],'--options','runtime',
+                    '--timestamp',agent],check=True)
+    sign(ext,False,matches[0],scratch)
+    sign(app,True,matches[0],scratch)
+    subprocess.run(['/usr/bin/codesign','--verify','--deep','--strict','--verbose=2',app],check=True)
+    if destination.exists():
+        destination.rename(scratch / 'Previous.app')
+    app.rename(destination)
+    print(destination)

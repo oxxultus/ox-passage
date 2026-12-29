@@ -1,0 +1,31 @@
+#!/bin/sh
+# Keep generated files, caches and temporary directories beside the checkout.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd -P)
+case "$root" in
+  /Volumes/*/*) ;;
+  *) echo '외장 볼륨의 프로젝트에서 실행하세요.' >&2; exit 1 ;;
+esac
+cd "$root"
+work="$root/.work"
+export TMPDIR="$work/tmp/" TMP="$work/tmp" TEMP="$work/tmp"
+export XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
+export CARGO_HOME="$work/cargo" CARGO_TARGET_DIR="$root/target"
+# Cadre can supply its own HOME. Use the toolchain installed alongside cargo.
+rust_home=${RUSTUP_HOME:-"$HOME/.rustup"}
+if [ ! -d "$rust_home/toolchains" ] && command -v cargo >/dev/null; then
+  cargo_bin=$(command -v cargo)
+  case "$cargo_bin" in
+    */.cargo/bin/cargo) rust_home="${cargo_bin%/.cargo/bin/cargo}/.rustup" ;;
+  esac
+fi
+if [ -d "$rust_home/toolchains" ]; then
+  export RUSTUP_HOME="$rust_home"
+else
+  export RUSTUP_HOME="$work/rustup"
+fi
+export npm_config_cache="$work/cache/npm" npm_config_update_notifier=false
+export CLANG_MODULE_CACHE_PATH="$work/cache/clang" SWIFTPM_MODULECACHE_OVERRIDE="$work/cache/swift"
+export HOME="$work/home"
+mkdir -p "$TMPDIR" "$HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$CARGO_HOME"
+exec "$@"

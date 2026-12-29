@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passage · OpenPencil 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;color:#23314a;background:#e9eef6;display:grid;min-height:100dvh;place-content:center;gap:16px}
+header,nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+header{justify-content:space-between}
+header,main{width:min(1200px,96vw,calc((100dvh - 100px) * 1.5))}
+button{border:0;font:inherit;color:#465368;background:none;padding:8px 12px;border-radius:14px;cursor:pointer}
+button[aria-pressed=true]{background:white;color:#1b4fb6;box-shadow:0 1px 4px #1d355510}
+nav button:hover{background:#ffffff88}
+small{color:#56637a}
+main{position:relative}
+img{display:block;width:100%;height:auto;aspect-ratio:3/2;box-shadow:0 18px 70px #172a511c;border-radius:2% / 3%}
+#targets button{position:absolute;padding:0;border-radius:8px}
+#targets button:hover,#targets button:focus-visible{outline:2px solid #3976ff75;background:#588fff12}
+body.dark{background:#0f141d;color:#ebeff8}
+.dark small,.dark button{color:#c5cede}
+.dark button[aria-pressed=true],.dark nav button:hover{background:#344156;color:white}
+@media(max-width:800px){header{justify-content:center}button{padding:6px;font-size:13px}small{display:none}}
+</style>
+<header><nav aria-label="시안 선택"></nav><small>OpenPencil · 예시 데이터</small></header>
+<main><img alt="Passage 시안" src="Dashboard.png"><div id="targets"></div></main>
+<script>
+const pages=['Passage.png','Routes.png','Import.png','History.png','Dark.png','Icon.png','Tailscale.png','Offline.png','Start.png','Dashboard.png','Overlap.png']
+const labels=['연결 개요','라우팅','프로필 추가','연결 기록','다크 모드','앱 아이콘','Tailscale','연결 해제','시작하기','홈','대역 비교']
+const nav=document.querySelector('nav'),img=document.querySelector('img'),targets=document.querySelector('#targets')
+let page=0, versions=[], prev=0
+function display(){
+  img.alt='Passage · '+labels[page]
+  const url=pages[page]+(versions[page]?'?v='+versions[page]:'')
+  if(img.getAttribute('src')!==url) img.src=url
+}
+function target(to,x,y,w,h,label=labels[to]){
+  const b=document.createElement('button')
+  b.setAttribute('aria-label',label+' 시안 보기')
+  Object.assign(b.style,{left:x/12+'%',top:y/8+'%',width:w/12+'%',height:h/8+'%'})
+  b.onclick=()=>select(to)
+  targets.append(b)
+}
+function select(i){
+  if(i===2&&page!==2)prev=page
+  page=i
+  history.replaceState(null,"","#"+pages[i].split(".")[0])
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(+b.dataset.page===page))
+  document.body.classList.toggle('dark',i===4)
+  display()
+  targets.replaceChildren()
+  if(i===2){
+    target(prev,820,123,52,52,'닫고 이전')
+    target(prev,645,636,97,45,'취소하고 이전')
+  }else if(i>=9){
+    target(2,20,107,242,38)
+    target(9,20,148,242,38)
+    target(10,20,222,242,38)
+    target(3,20,260,242,38)
+    target(0,20,355,242,50)
+    target(6,20,407,242,50)
+    if(i===9){
+      target(10,875,140,277,116)
+      target(2,1023,72,135,47)
+      target(0,322,338,830,80)
+      target(6,322,418,830,80)
+    }
+  }else if(i>=6){
+    target(2,20,111,232,40)
+    target(6,20,687,232,43)
+    if(i===8){target(6,598,520,265,42);target(2,642,454,178,46)}
+    else {target(0,20,293,230,42);target(i===6?7:6,1032,92,114,39)}
+  }else if(i!==5){
+    target(6,20,687,232,43)
+    target(5,20,63,143,42)
+    target(2,20,111,232,40)
+    target(2,211,405,40,42)
+    target(3,20,192,230,40)
+    target(0,20,293,230,42)
+    target(0,305,159,50,46)
+    target(1,356,159,72,46)
+    target(3,432,159,85,46)
+    if(i===0||i===4)target(1,1021,713,114,42)
+  }
+}
+;[9,10,0,1,2,3,4,5,6,7,8].forEach(i=>{
+  const s=labels[i]
+  const b=document.createElement('button')
+  b.textContent=s;b.dataset.page=i;b.onclick=()=>select(i);nav.append(b)
+})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')select(page===2?prev:9)
+  if(e.key==='ArrowRight')select((page+1)%pages.length)
+  if(e.key==='ArrowLeft')select((page+pages.length-1)%pages.length)
+})
+select(location.hash ? Math.max(0,pages.indexOf(location.hash.slice(1)+'.png')) : 9)
+async function update(){
+  try{const response=await fetch('/versions');if(response.ok){versions=await response.json();display()}}catch{}
+  setTimeout(update,document.hidden?5000:1400)
+}
+if(location.protocol==='http:')update()
+</script>
+</html>

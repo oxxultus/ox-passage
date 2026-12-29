@@ -1,0 +1,16 @@
+[package]
+name = "passage-runtime"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+passage-core = {path="../core"}
+boringtun = {version="=0.7.1",default-features=false}
+serde_json = "1"
+
+[dev-dependencies]
+base64 = "0.22"

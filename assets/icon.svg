@@ -1,1 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2563eb"/><text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" font-weight="600" fill="#ffffff">P</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Passage</title>
+  <desc>A glossy tunnel with two illuminated eyes and a ribbon of light opening into the foreground.</desc>
+  <defs>
+    <path id="tunnel" d="M32 1C49.5 1 62 12 62 30V39C62 46.2 58.2 50 51 50H45C42.8 50 41.5 49.1 40.5 47.3L37 41.3C36.1 39.8 34.8 39 33 39H31C29.2 39 27.9 39.8 27 41.3L23.5 47.3C22.5 49.1 21.2 50 19 50H13C5.8 50 2 46.2 2 39V30C2 12 14.5 1 32 1Z"/>
+    <path id="eyes" d="M17.5 21a4.5 4.5 0 0 1 9 0v7a4.5 4.5 0 0 1-9 0ZM37.5 21a4.5 4.5 0 0 1 9 0v7a4.5 4.5 0 0 1-9 0Z"/>
+    <rect id="tile" x="82" y="82" width="860" height="860" rx="190"/>
+    <clipPath id="trim"><use xlink:href="#tile"/></clipPath>
+    <linearGradient id="body" x1=".14" y1="0" x2=".76" y2="1">
+      <stop stop-color="#f3ffff"/><stop offset=".31" stop-color="#bee8ff"/>
+      <stop offset=".65" stop-color="#84bbff"/><stop offset="1" stop-color="#6983e8"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".2" y1="0" x2=".79" y2="1">
+      <stop stop-color="#fff"/><stop offset=".23" stop-color="#d1f4ff"/>
+      <stop offset=".49" stop-color="#678cc8"/><stop offset=".64" stop-color="#8faef3"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".18" cy=".08" r=".79">
+      <stop stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#caf9ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1=".84" y1=".09" x2=".27" y2=".95">
+      <stop stop-color="#6f87ed"/><stop offset=".55" stop-color="#456ed2"/><stop offset="1" stop-color="#9ddfff"/>
+    </linearGradient>
+    <linearGradient id="beam" x1=".7" y1="0" x2=".45" y2="1">
+      <stop stop-color="#dffeff"/><stop offset=".36" stop-color="#d3fdff"/>
+      <stop offset=".6" stop-color="#a6eefe"/><stop offset="1" stop-color="#92baff"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".37" y1=".01" x2=".66" y2=".94">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#c8f3ff"/>
+      <stop offset=".47" stop-color="#5fa6fa"/><stop offset=".75" stop-color="#6082dc"/>
+      <stop offset="1" stop-color="#edfaff"/>
+    </linearGradient>
+    <linearGradient id="lens" x1=".44" y1="0" x2=".51" y2="1">
+      <stop stop-color="#53627d"/><stop offset=".28" stop-color="#222e45"/>
+      <stop offset=".56" stop-color="#0c1426"/><stop offset=".86" stop-color="#050a15"/>
+      <stop offset="1" stop-color="#172846"/>
+    </linearGradient>
+    <linearGradient id="gleam" x1=".46" y1="0" x2=".55" y2="1">
+      <stop stop-color="#fff" stop-opacity=".22"/><stop offset=".7" stop-color="#fff" stop-opacity=".075"/>
+      <stop offset="1" stop-color="#d7f2ff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="light" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#fff"/><stop offset=".59" stop-color="#f9fdff"/><stop offset="1" stop-color="#d6ebff"/>
+    </linearGradient>
+    <filter id="shadow" x="-.4" y="-.4" width="1.8" height="1.8"><feGaussianBlur stdDeviation="19"/></filter>
+    <filter id="diffuse" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="bloom" x="-.4" y="-.4" width="1.8" height="1.8"><feGaussianBlur stdDeviation="1.24"/></filter>
+  </defs>
+  <use xlink:href="#tile" y="23" fill="#081a47" opacity=".3" filter="url(#shadow)"/>
+  <g clip-path="url(#trim)">
+    <use xlink:href="#tile" fill="url(#body)"/>
+    <path d="M60 396C303 60 684 245 974 119V53H60Z" fill="#fff" opacity=".2"/>
+    <path d="M57 660C312 504 743 678 968 243V980H57Z" fill="url(#water)" opacity=".45"/>
+    <path d="M56 873C288 652 769 855 986 417V982H56Z" fill="url(#water)" opacity=".66"/>
+    <path d="M69 964C304 747 671 978 980 642V990H69Z" fill="url(#body)" opacity=".56"/>
+    <use xlink:href="#tile" fill="url(#haze)"/>
+    <g filter="url(#diffuse)" opacity=".45"><use xlink:href="#tunnel" transform="translate(176 246) scale(10.5)" fill="#172b77"/></g>
+    <path d="M501 617C473 786 308 726 89 974H508C674 757 561 761 523 617Z" fill="url(#beam)"/>
+    <path d="M505 619C483 801 356 751 202 968H89C299 737 466 785 501 617Z" fill="#fff" opacity=".38"/>
+    <path d="M523 618C558 765 684 743 508 974" fill="none" stroke="#d6f8ff" stroke-width="5" opacity=".42"/>
+    <use xlink:href="#tile" fill="none" stroke="url(#edge)" stroke-width="25"/>
+    <rect x="102" y="102" width="820" height="820" rx="171" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>
+  </g>
+  <g transform="translate(154.88 184) scale(11.16)">
+    <use xlink:href="#tunnel" fill="url(#glass)" stroke="url(#edge)" stroke-width=".9"/>
+    <path d="M2.7 32Q2.7 2 32 2C46 2 55 9 59 19C44 5 20 4 2.7 32Z" fill="#fff" opacity=".36"/>
+  </g>
+  <g transform="translate(192 231) scale(10)">
+    <use xlink:href="#tunnel" y="1.2" fill="#162954" opacity=".57" filter="url(#bloom)"/>
+    <use xlink:href="#tunnel" fill="url(#lens)" stroke="url(#edge)" stroke-width="1.2"/>
+    <path d="M4.3 28C5 12 16.8 2.9 32 2.9C44 2.9 52.2 8.3 56.1 16.2C40 15 20 28.4 4.3 28Z" fill="url(#gleam)"/>
+    <path d="M4.4 40Q5.1 47.7 13 47.7H19Q20.4 47.7 21.5 46.1M42.5 46.1Q43.6 47.7 45 47.7H51Q58.9 47.7 59.6 40" fill="none" stroke="#a4d9ff" stroke-width=".55" stroke-linecap="round" opacity=".54"/>
+    <use xlink:href="#eyes" fill="#cceaff" opacity=".28" filter="url(#bloom)"/>
+    <use xlink:href="#eyes" fill="url(#light)"/>
+  </g>
+</svg>

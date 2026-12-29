@@ -10,7 +10,15 @@ dist/
 !.env.example
 *.conf
 *.ovpn
+*.mobileconfig
 *.key
 *.p12
 *.pfx
 *.pem
+
+# Local tool state on the external SSD
+/.work/
+/Passage.xcodeproj/
+*.mobileprovision
+*.provisionprofile
+*.xcuserstate

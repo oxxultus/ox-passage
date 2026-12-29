@@ -1,0 +1,87 @@
+name: Passage
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  defaultConfig: Release
+settings:
+  base:
+    PRODUCT_NAME: "$(TARGET_NAME)"
+    DEVELOPMENT_TEAM: R5HYV86AV6
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Developer ID Application"
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "5.0"
+    SWIFT_OBJC_BRIDGING_HEADER: mac/Shared/Passage.h
+    LIBRARY_SEARCH_PATHS: ['$(inherited)', '"$(SRCROOT)/target/release"']
+    OTHER_LDFLAGS: ["$(inherited)", "-lpassage_runtime", "-framework", Security, "-framework", SystemConfiguration]
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+    ONLY_ACTIVE_ARCH: YES
+    CURRENT_PROJECT_VERSION: 8
+    MARKETING_VERSION: 0.1.6
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PASSAGE_VPN"
+targets:
+  Passage:
+    platform: macOS
+    type: application
+    sources:
+      - mac/App
+      - mac/ProfileManagement
+      - mac/Shared
+      - path: assets/Passage.icns
+        buildPhase: resources
+      - path: assets/ProfileIcons
+        type: folder
+        buildPhase: resources
+      - path: .work/ThirdPartyNotices.txt
+        buildPhase: resources
+      - path: assets/Inter.woff2
+        buildPhase: resources
+      - path: assets/Inter-LICENSE.txt
+        buildPhase: resources
+      - path: assets/menubar.svg
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oxxultus.passage
+        INFOPLIST_FILE: mac/App.plist
+        CODE_SIGN_ENTITLEMENTS: mac/App.entitlements
+    dependencies:
+      - target: PassageTunnel
+        embed: true
+      - target: PassageProfiles
+        embed: true
+  PassageProfiles:
+    platform: macOS
+    type: xpc-service
+    sources: [mac/ProfileManagement, mac/ProfileAgent]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oxxultus.passage.profiles
+        INFOPLIST_FILE: mac/ProfileAgent.plist
+        SWIFT_OBJC_BRIDGING_HEADER: ""
+        OTHER_LDFLAGS: ""
+        SKIP_INSTALL: YES
+  PassageTunnel:
+    platform: macOS
+    type: system-extension
+    sources: [mac/Tunnel, mac/Shared]
+    settings:
+      base:
+        PRODUCT_NAME: com.oxxultus.passage.tunnel
+        PRODUCT_MODULE_NAME: PassageTunnel
+        PRODUCT_BUNDLE_IDENTIFIER: com.oxxultus.passage.tunnel
+        INFOPLIST_FILE: mac/Tunnel.plist
+        CODE_SIGN_ENTITLEMENTS: mac/Tunnel.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+schemes:
+  Passage:
+    build:
+      targets:
+        Passage: all
+    run:
+      config: Debug
+    archive:
+      config: Release

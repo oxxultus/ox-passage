@@ -1,0 +1,27 @@
+#!/bin/sh
+# Run explicitly after inspecting the signed product. No account changes.
+set -eu
+cd "$(dirname "$0")/.."
+: "${NOTARY_PROFILE:?Set NOTARY_PROFILE to an existing notarytool Keychain profile name}"
+export TMPDIR=.work/tmp/
+export HOME="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | cut -d' ' -f2-)"
+app="$PWD/dist/DeveloperID/Passage.app"
+stage="$(mktemp -d "$PWD/.work/notary.XXXXXXXX")"
+test -f "$app/Contents/embedded.provisionprofile"
+test -f "$app/Contents/Library/SystemExtensions/com.oxxultus.passage.tunnel.systemextension/Contents/embedded.provisionprofile"
+codesign --verify --deep --strict "$app"
+ditto -c -k --keepParent --norsrc "$app" "$stage/Passage.zip"
+xcrun notarytool submit "$stage/Passage.zip" --keychain-profile "$NOTARY_PROFILE" --output-format json > "$stage/submission.json"
+id="$(plutil -extract id raw "$stage/submission.json")"
+echo "Submitted $id"
+xcrun notarytool wait "$id" --keychain-profile "$NOTARY_PROFILE" --output-format json > "$stage/result.json" || true
+if [ "$(plutil -extract status raw "$stage/result.json")" != "Accepted" ]; then
+  xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" "$stage/log.json"
+  echo "See $stage/log.json" >&2
+  exit 1
+fi
+xcrun stapler staple "$app"
+xcrun stapler validate "$app"
+codesign --verify --deep --strict "$app"
+spctl --assess --type execute --verbose=2 "$app"
+ditto -c -k --keepParent --sequesterRsrc "$app" "$PWD/dist/Passage-macOS-arm64.zip"

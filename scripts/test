@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export MACOSX_DEPLOYMENT_TARGET=14.0
+./scripts/ssd cargo test --locked
+./scripts/ssd cargo clippy --all-targets --locked -- -D warnings
+./scripts/ssd cargo build --release --locked -p passage-runtime
+mkdir -p .work/Test.app/Contents/MacOS .work/Test.app/Contents/Resources
+cp assets/menubar.svg assets/Inter.woff2 .work/Test.app/Contents/Resources/
+ditto assets/ProfileIcons .work/Test.app/Contents/Resources/ProfileIcons
+./scripts/ssd env TMPDIR=.work/tmp/ swiftc -D PASSAGE_TEST -module-cache-path "$PWD/.work/cache/swift" \
+ -import-objc-header mac/Shared/Passage.h mac/Shared/*.swift mac/App/*.swift mac/Tunnel/Routes.swift mac/Tests/*.swift \
+ mac/ProfileManagement/*.swift mac/ProfileAgent/InstalledConfigurations.swift mac/ProfileAgent/ProfileOperations.swift \
+ -L target/release -lpassage_runtime -o .work/Test.app/Contents/MacOS/Test
+./scripts/ssd .work/Test.app/Contents/MacOS/Test "$@"

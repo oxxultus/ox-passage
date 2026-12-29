@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export USER="$(id -un)" LOGNAME="$(id -un)"
+export MACOSX_DEPLOYMENT_TARGET=14.0
+./scripts/ssd cargo build --locked -p passage-runtime --release
+./scripts/ssd ./scripts/notices
+./scripts/ssd xcodegen generate --spec project.yml
+# The Swift driver needs a short scratch path. Relative to this checkout.
+export TMPDIR=".work/tmp/" XDG_CACHE_HOME="$PWD/.work/cache"
+export CLANG_MODULE_CACHE_PATH="$PWD/.work/cache/clang"
+export SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.work/cache/swift"
+export HOME="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | cut -d' ' -f2-)"
+build() {
+  xcodebuild -project Passage.xcodeproj -scheme Passage -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath "$PWD/.work/DerivedData" -clonedSourcePackagesDirPath "$PWD/.work/SourcePackages" -skipPackageUpdates ARCHS=arm64 -quiet "$@"
+}
+case "${1:-}" in
+ --distribute|"")
+    archive="$PWD/.work/Passage.xcarchive"
+    build -archivePath "$archive" CODE_SIGNING_ALLOWED=NO archive
+    exec ./scripts/export ;;
+ --unsigned) build CODE_SIGNING_ALLOWED=NO build ;;
+ *) echo 'usage: scripts/build [--distribute|--unsigned]' >&2; exit 2;;
+esac
